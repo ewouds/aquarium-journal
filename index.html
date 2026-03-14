@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐟 Nano Aquarium Journal — Ewoud's 30L Planted Tank</title>
+<style>
+  :root {
+    --bg: #0a0f0d;
+    --card: #111916;
+    --border: #1e2e27;
+    --text: #d4e4da;
+    --muted: #7a9987;
+    --accent: #4ecb71;
+    --accent2: #2d8f4e;
+    --water: #1a3a2a;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+  }
+  .hero {
+    position: relative;
+    height: 80vh;
+    min-height: 500px;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+  }
+  .hero img {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: center 40%;
+    filter: brightness(0.6);
+  }
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    padding: 3rem;
+    background: linear-gradient(transparent, rgba(10,15,13,0.95));
+    width: 100%;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.5rem;
+  }
+  .hero p {
+    font-size: 1.1rem;
+    color: var(--muted);
+    max-width: 600px;
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+  /* Specs bar */
+  .specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    padding: 2rem 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 3rem;
+  }
+  .spec {
+    flex: 1;
+    min-width: 120px;
+    text-align: center;
+  }
+  .spec-val {
+    font-size: 1.5rem;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .spec-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  /* Timeline */
+  .timeline {
+    position: relative;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 20px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(var(--accent2), var(--border));
+  }
+  .entry {
+    position: relative;
+    margin-bottom: 4rem;
+    padding-left: 60px;
+  }
+  .entry::before {
+    content: '';
+    position: absolute;
+    left: 13px;
+    top: 8px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--accent2);
+    border: 3px solid var(--bg);
+    z-index: 1;
+  }
+  .entry.milestone::before {
+    background: var(--accent);
+    box-shadow: 0 0 12px rgba(78,203,113,0.4);
+  }
+  .entry-date {
+    font-size: 0.85rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.3rem;
+  }
+  .entry-day {
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  .entry h2 {
+    font-size: 1.4rem;
+    font-weight: 400;
+    margin-bottom: 0.8rem;
+  }
+  .entry p {
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+  .entry-photos {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+  .entry-photos.single { grid-template-columns: 1fr; }
+  .entry-photos.duo { grid-template-columns: 1fr 1fr; }
+  .entry-photos.trio { grid-template-columns: 1fr 1fr 1fr; }
+  .entry-photos img {
+    width: 100%;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.2s;
+    aspect-ratio: 9/16;
+    object-fit: cover;
+  }
+  .entry-photos.single img {
+    max-width: 400px;
+    aspect-ratio: 9/16;
+  }
+  .entry-photos img:hover { transform: scale(1.02); }
+  /* Water params table */
+  .params {
+    margin: 3rem 0;
+    padding: 2rem;
+    background: var(--card);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .params h2 {
+    font-size: 1.3rem;
+    font-weight: 400;
+    margin-bottom: 1rem;
+    color: var(--accent);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  th, td {
+    padding: 0.6rem 0.8rem;
+    text-align: center;
+    font-size: 0.9rem;
+  }
+  th {
+    color: var(--muted);
+    font-weight: 400;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    border-bottom: 1px solid var(--border);
+  }
+  td { border-bottom: 1px solid var(--border); }
+  td:first-child { text-align: left; color: var(--accent); }
+  .good { color: var(--accent); }
+  .warn { color: #e8a838; }
+  .bad { color: #e85538; }
+  /* Plant list */
+  .plants {
+    margin: 3rem 0;
+    padding: 2rem;
+    background: var(--card);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .plants h2 {
+    font-size: 1.3rem;
+    font-weight: 400;
+    margin-bottom: 1rem;
+    color: var(--accent);
+  }
+  .plant-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+  .plant {
+    padding: 1rem;
+    background: var(--bg);
+    border-radius: 8px;
+  }
+  .plant-name { font-weight: 600; margin-bottom: 0.3rem; }
+  .plant-desc { font-size: 0.85rem; color: var(--muted); }
+  /* Lightbox */
+  .lightbox {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.92);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+  }
+  .lightbox.active { display: flex; }
+  .lightbox img {
+    max-width: 90vw;
+    max-height: 90vh;
+    border-radius: 8px;
+    object-fit: contain;
+  }
+  footer {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+    border-top: 1px solid var(--border);
+    margin-top: 3rem;
+  }
+  @media (max-width: 600px) {
+    .entry-photos.duo { grid-template-columns: 1fr; }
+    .entry-photos.trio { grid-template-columns: 1fr 1fr; }
+    .hero { height: 60vh; min-height: 350px; }
+    .container { padding: 1.5rem 1rem; }
+    .entry { padding-left: 45px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <img src="./2026-03-14-a.jpg" alt="Nano aquarium dag 25">
+  <div class="hero-content">
+    <h1>🐟 Nano Aquarium Journal</h1>
+    <p>30 liter planted nano tank — van lege bak tot levend ecosysteem. Een dagboek van de eerste weken.</p>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="specs">
+    <div class="spec">
+      <div class="spec-val">30L</div>
+      <div class="spec-label">Volume</div>
+    </div>
+    <div class="spec">
+      <div class="spec-val">No CO₂</div>
+      <div class="spec-label">Low Tech</div>
+    </div>
+    <div class="spec">
+      <div class="spec-val">🦐</div>
+      <div class="spec-label">Neocaridina</div>
+    </div>
+    <div class="spec">
+      <div class="spec-val">30×30×35</div>
+      <div class="spec-label">cm</div>
+    </div>
+    <div class="spec">
+      <div class="spec-val">Flourite</div>
+      <div class="spec-label">Substrate</div>
+    </div>
+  </div>
+
+  <div class="plants">
+    <h2>🌿 Planten</h2>
+    <div class="plant-grid">
+      <div class="plant">
+        <div class="plant-name">Monte Carlo</div>
+        <div class="plant-desc">Micranthemum — foreground tapijt, low tech friendly</div>
+      </div>
+      <div class="plant">
+        <div class="plant-name">Cryptocoryne</div>
+        <div class="plant-desc">Wendtii, lucens, beckettii — mid/background</div>
+      </div>
+      <div class="plant">
+        <div class="plant-name">Anubias</div>
+        <div class="plant-desc">Op stenen en hardscape, langzame groeier</div>
+      </div>
+      <div class="plant">
+        <div class="plant-name">Java Mos</div>
+        <div class="plant-desc">Op drijfhout, groeit mooi uit</div>
+      </div>
+      <div class="plant">
+        <div class="plant-name">Frogbit</div>
+        <div class="plant-desc">Drijfplant, natuurlijke schaduw</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIMELINE -->
+  <div class="timeline">
+
+    <div class="entry milestone">
+      <div class="entry-date">17 februari 2026 <span class="entry-day">— Dag 0</span></div>
+      <h2>🚀 Opstart</h2>
+      <p>Tank ingericht: Seachem Flourite Black bodem, drijfhout centraal, stenen rondom. Alle planten erin — Monte Carlo tapijt voor, Crypts links en rechts, Anubias op de stenen, mos op het hout, Frogbit bovenaan. Water erin, filter aan. De cycling begint.</p>
+    </div>
+
+    <div class="entry">
+      <div class="entry-date">19 februari <span class="entry-day">— Dag 2</span></div>
+      <h2>Eerste waterwissel</h2>
+      <p>Schuim op het oppervlak verwijderd. 50% waterwissel — het water klaart merkbaar op. De tannines uit het drijfhout kleuren alles amberbruin, maar dat is normaal en zelfs gezond voor de toekomstige garnalen.</p>
+    </div>
+
+    <div class="entry">
+      <div class="entry-date">20 februari <span class="entry-day">— Dag 3</span></div>
+      <h2>Amber tonen</h2>
+      <p>Het water is terug donkerder gekleurd door de tannines. De tank baadt in warm amberkleurig licht — bijna als een onderwaterbos bij zonsondergang. Monte Carlo houdt stand, Frogbit drijft rustig met lange wortels.</p>
+      <div class="entry-photos single">
+        <img src="./2026-02-20.jpg" alt="Dag 3 — amber water" onclick="openLightbox(this)">
+      </div>
+    </div>
+
+    <div class="entry">
+      <div class="entry-date">21 februari <span class="entry-day">— Dag 4</span></div>
+      <h2>Voor & na waterwissel</h2>
+      <p>Vóór de wissel: het donkerste punt tot nu toe. Ná 25% vers water: merkbaar verschil. De planten komen beter tot hun recht, je ziet het groen weer door het amber heen.</p>
+      <div class="entry-photos duo">
+        <img src="./2026-02-21.jpg" alt="Dag 4 — voor waterwissel" onclick="openLightbox(this)">
+        <img src="./2026-02-21-post-ww.jpg" alt="Dag 4 — na waterwissel" onclick="openLightbox(this)">
+      </div>
+    </div>
+
+    <div class="entry">
+      <div class="entry-date">24 februari <span class="entry-day">— Dag 7</span></div>
+      <h2>Biofilm & groei</h2>
+      <p>Eerste volle week! Witte biofilm verschijnt op het drijfhout — volkomen normaal, bacteriën die het hout afbreken. Het mos is heldergroen en groeit zichtbaar. De Crypts hebben mooie nieuwe blaadjes. Water al een stuk helderder dan vorige week.</p>
+      <div class="entry-photos single">
+        <img src="./2026-02-24.jpg" alt="Dag 7 — biofilm close-up" onclick="openLightbox(this)">
+      </div>
+    </div>
+
+    <div class="entry">
+      <div class="entry-date">27 februari <span class="entry-day">— Dag 10</span></div>
+      <h2>Mos breidt uit</h2>
+      <p>De biofilm trekt zich langzaam terug. Het mos breidt steeds verder uit over het hout — een prachtig groen tapijt tegen het donkere hout. Crypts worden voller, Frogbit bedekt steeds meer oppervlak. Monte Carlo houdt stand maar groeit traag (geen CO₂, geduld!).</p>
+      <div class="entry-photos single">
+        <img src="./2026-02-27.jpg" alt="Dag 10 — mos groeit" onclick="openLightbox(this)">
+      </div>
+    </div>
+
+    <div class="entry milestone">
+      <div class="entry-date">28 februari <span class="entry-day">— Dag 11</span></div>
+      <h2>📊 Eerste waterwaardes</h2>
+      <p>Eerste test met strips: nitriet op 1 ppm — de stikstofcyclus is in volle gang (fase 2). Maar de GH is 300 mg/L, veel te hoog voor Neocaridina garnalen. Oplossing: RO-water mengen bij toekomstige waterwissels. De Crypt melt begint — bruine, smeltende blaadjes. Normaal bij aanpassing, de wortels zijn sterk.</p>
+    </div>
+
+    <div class="entry">
+      <div class="entry-date">5 maart <span class="entry-day">— Dag 16</span></div>
+      <h2>Steeds helderder</h2>
+      <p>Het water is weer een stuk opgeklaard. De tannines verdwijnen langzaam. De tank begint er echt uit te zien als een gevestigd aquarium. Het mos groeit mooi, de planten vestigen zich. Nitriet nog op 1 ppm — geduld.</p>
+      <div class="entry-photos single">
+        <img src="./2026-03-05.jpg" alt="Dag 16 — helder water" onclick="openLightbox(this)">
+      </div>
+    </div>
+
+    <div class="entry milestone">
+      <div class="entry-date">8 maart <span class="entry-day">— Dag 19</span></div>
+      <h2>🎉 Nitriet halveert!</h2>
+      <p>Groot nieuws: nitriet is gezakt van 1 naar 0.5 ppm! De bacteriekolonie werkt. Onderhoud gedaan: 25-30% waterwissel, glasruiten gekuist, rotte Frogbit verwijderd. De tank ziet er schitterend uit — Monte Carlo spreidt mooi uit, mos groeit volop, Crypts herstellen met fris groen.</p>
+      <div class="entry-photos duo">
+        <img src="./2026-03-08-voor.jpg" alt="Dag 19 — voor onderhoud" onclick="openLightbox(this)">
+        <img src="./2026-03-08-na.jpg" alt="Dag 19 — na onderhoud" onclick="openLightbox(this)">
+      </div>
+      <div class="entry-photos duo" style="margin-top: 0.75rem;">
+        <img src="./2026-03-08-hardscape.jpg" alt="Dag 19 — hardscape detail" onclick="openLightbox(this)">
+        <img src="./2026-03-08-top.jpg" alt="Dag 19 — bovenaanzicht" onclick="openLightbox(this)">
+      </div>
+    </div>
+
+    <div class="entry milestone">
+      <div class="entry-date">14 maart <span class="entry-day">— Dag 25</span></div>
+      <h2>🌱 Bijna klaar voor bewoners</h2>
+      <p>De transformatie is duidelijk. Het water is helder, de planten groeien uitbundig. Monte Carlo vormt een stevig groen tapijt, het mos bedekt het hout volledig, en er is zelfs een emersed plant bovenop het hout geplaatst die boven het water uitgroeit. Volgende stap: waterwaardes checken en als nitriet op 0 staat — de vuurgarnalen mogen erin! 🦐🔴</p>
+      <div class="entry-photos duo">
+        <img src="./2026-03-14-a.jpg" alt="Dag 25 — frontaal" onclick="openLightbox(this)">
+        <img src="./2026-03-14-b.jpg" alt="Dag 25 — zijkant met emersed plant" onclick="openLightbox(this)">
+      </div>
+    </div>
+
+  </div>
+
+  <!-- WATER PARAMS -->
+  <div class="params">
+    <h2>💧 Waterwaardes</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Datum</th>
+          <th>NO₂</th>
+          <th>NO₃</th>
+          <th>pH</th>
+          <th>GH</th>
+          <th>KH</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>28 feb (dag 11)</td>
+          <td class="warn">1.0</td>
+          <td class="good">15</td>
+          <td>8.0</td>
+          <td class="bad">300</td>
+          <td>150</td>
+        </tr>
+        <tr>
+          <td>5 mrt (dag 16)</td>
+          <td class="warn">1.0</td>
+          <td class="good">18</td>
+          <td>7.6</td>
+          <td class="warn">250</td>
+          <td>150</td>
+        </tr>
+        <tr>
+          <td>8 mrt (dag 19)</td>
+          <td class="warn">0.5</td>
+          <td class="good">5</td>
+          <td>7.6</td>
+          <td class="warn">250</td>
+          <td>120</td>
+        </tr>
+      </tbody>
+    </table>
+    <p style="margin-top: 1rem; font-size: 0.85rem;">
+      <span class="good">●</span> Goed &nbsp;
+      <span class="warn">●</span> Aandacht &nbsp;
+      <span class="bad">●</span> Te hoog — Doel: nitriet → 0, GH → 150-200 (met RO-water)
+    </p>
+  </div>
+
+</div>
+
+<footer>
+  🐟 Ewoud's Nano Aquarium Journal — gestart 17 februari 2026<br>
+  Automatisch gegenereerd door Koda 🐾
+</footer>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+function openLightbox(el) {
+  document.getElementById('lightbox-img').src = el.src;
+  document.getElementById('lightbox').classList.add('active');
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('active');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+</script>
+
+</body>
+</html>
